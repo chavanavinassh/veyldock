@@ -304,6 +304,13 @@ func (s *DomainService) Remove(ctx context.Context, name string) error {
 	return s.Reload(ctx)
 }
 
+// DNSRecordInfo summarizes a resolved MX target host, priority, and A/AAAA IP addresses.
+type DNSRecordInfo struct {
+	Host      string   `json:"host"`
+	Pref      uint16   `json:"pref"`
+	Addresses []string `json:"addresses"`
+}
+
 // TXTDiagnostic reports live SPF or DMARC TXT inspection status and a recommended record.
 type TXTDiagnostic struct {
 	Found       bool     `json:"found"`
