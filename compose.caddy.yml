@@ -5,9 +5,15 @@
 
 services:
   veyldock:
-    ports:
-      # Expose SMTP directly; HTTP/HTTPS is served through Caddy
+    ports: !override
+      # Expose mail protocols directly; HTTP/HTTPS is served through Caddy
+      - "127.0.0.1:8081:8080"
       - "25:2525"
+      - "2525:2525"
+      - "${SUBMISSION_PORT:-587}:587"
+      - "${SUBMISSIONS_PORT:-465}:465"
+      - "${IMAP_PORT:-1143}:1143"
+      - "${POP3_PORT:-1110}:1110"
     environment:
       # Trust Caddy on the Docker bridge network for X-Forwarded-* headers
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
