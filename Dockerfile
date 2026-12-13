@@ -58,7 +58,7 @@ LABEL org.opencontainers.image.source="https://github.com/chavanavinassh/veyldoc
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 
 
-ENV PORT=8080 \
+ENV PORT=8081 \
     SMTP_PORT=2525 \
     SUBMISSION_PORT=587 \
     SUBMISSIONS_PORT=465 \
