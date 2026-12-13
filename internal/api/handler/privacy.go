@@ -381,7 +381,7 @@ func (h *PrivacyHandler) UnsubscribeEmail(w http.ResponseWriter, r *http.Request
 			if body == "" {
 				body = "Please unsubscribe " + mb.Address + "."
 			}
-			_, err := h.outbound.SendFromMailbox(r.Context(), userID, mb, outbound.SendRequest{
+			_, _, err := h.outbound.SendFromMailbox(r.Context(), userID, mb, outbound.SendRequest{
 				To:       targets.Mailto,
 				Subject:  subj,
 				TextBody: body,

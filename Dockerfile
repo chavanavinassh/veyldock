@@ -24,8 +24,9 @@ RUN go mod download || true
 COPY . .
 COPY --from=frontend-builder /app/web/dist ./web/dist
 
-RUN go mod tidy && \
-    mkdir -p /tmp/data && \
+RUN go mod tidy
+
+RUN mkdir -p /tmp/data && \
     go build \
       -buildvcs=false \
       -ldflags="-s -w -X main.version=${APP_VERSION:-v1.1.0}" \
