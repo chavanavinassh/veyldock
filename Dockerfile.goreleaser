@@ -1,0 +1,29 @@
+FROM gcr.io/distroless/static:nonroot
+
+WORKDIR /app
+COPY veyldock /app/veyldock
+
+VOLUME ["/data"]
+
+EXPOSE 8080
+EXPOSE 2525
+
+LABEL org.opencontainers.image.title="VeylDock"
+LABEL org.opencontainers.image.description="Self-hosted multi-domain & multi-user email service"
+LABEL org.opencontainers.image.url="https://github.com/dml-labs/veyldock"
+LABEL org.opencontainers.image.source="https://github.com/dml-labs/veyldock"
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+LABEL org.opencontainers.image.vendor="DML Labs"
+
+ENV PORT=8080 \
+    SMTP_PORT=2525 \
+    DATABASE_PATH=/data/veyldock.db \
+    VEYLDOCK_DOMAIN=localhost \
+    ACCESS_MODE=public \
+    LOG_LEVEL=info \
+    APP_VERSION=v1.0.0
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["/app/veyldock", "healthcheck"]
+
+ENTRYPOINT ["/app/veyldock"]

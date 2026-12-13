@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>VeylDock — Self-Hosted Email &amp; Alias Platform</title>
+    <meta name="description" content="Self-hosted email &amp; multi-user custom-domain alias platform." />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0a10" />
+
+    <!-- Apply saved theme before React renders to prevent flash -->
+    <script>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('veyldock_theme') || 'dark'
+          var resolved = t === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : t
+          document.documentElement.classList.add(resolved)
+          var tc = document.querySelector('meta[name="theme-color"]')
+          if (tc) tc.setAttribute('content', resolved === 'light' ? '#f8fafc' : '#0a0a10')
+        } catch (e) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

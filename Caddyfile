@@ -1,0 +1,11 @@
+# Automatic HTTPS reverse proxy for VeylDock (Web UI, API, and WebSockets)
+# Usage:
+#   VEYLDOCK_DOMAIN=mail.yourdomain.com docker compose -f docker-compose.yml -f compose.caddy.yml up -d
+
+{$VEYLDOCK_DOMAIN:localhost} {
+	encode zstd gzip
+
+	reverse_proxy veyldock:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

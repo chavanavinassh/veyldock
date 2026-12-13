@@ -1,0 +1,35 @@
+# Optional Caddy overlay for automatic Let's Encrypt HTTPS with your custom domain.
+# Usage:
+#   cp .env.example .env   # set VEYLDOCK_DOMAIN=mail.yourdomain.com
+#   docker compose -f docker-compose.yml -f compose.caddy.yml up -d
+
+services:
+  veyldock:
+    ports:
+      # Expose SMTP directly; HTTP/HTTPS is served through Caddy
+      - "25:2525"
+    environment:
+      # Trust Caddy on the Docker bridge network for X-Forwarded-* headers
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: veyldock-caddy
+    restart: unless-stopped
+    depends_on:
+      veyldock:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      VEYLDOCK_DOMAIN: "${VEYLDOCK_DOMAIN:-localhost}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,100 @@
+# ─── VeylDock — self-hosted disposable & multi-user email ──────────────────────
+# Usage:
+#   cp .env.example .env   # set VEYLDOCK_DOMAIN (and optional ACCESS_MODE=private)
+#   docker compose up -d
+#
+# With automatic HTTPS via Caddy:
+#   docker compose -f docker-compose.yml -f compose.caddy.yml up -d
+#
+# With PostgreSQL or MySQL instead of SQLite:
+#   docker compose -f docker-compose.yml -f compose.postgres.yml up -d
+#   docker compose -f docker-compose.yml -f compose.mysql.yml up -d
+#
+# Access the web UI at http://localhost:8080 (or https://<VEYLDOCK_DOMAIN> with Caddy)
+# SMTP receiver listens on port 2525 (map 25:2525 in production or forward 25->2525)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  veyldock:
+    build: .
+    image: veyldock:latest
+    container_name: veyldock
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+      - "${SMTP_PORT:-2525}:2525"
+      - "${SUBMISSION_PORT:-587}:587"
+      - "${SUBMISSIONS_PORT:-465}:465"
+      - "${IMAP_PORT:-1143}:1143"
+      - "${POP3_PORT:-1110}:1110"
+    volumes:
+      - veyldock_data:/data
+    environment:
+      PORT: "8080"
+      SMTP_PORT: "2525"
+      VEYLDOCK_DOMAIN: "${VEYLDOCK_DOMAIN:-localhost}"
+      VEYLDOCK_DOMAINS: "${VEYLDOCK_DOMAINS:-}"
+      ACCESS_MODE: "${ACCESS_MODE:-public}"
+      SIGNUP_MODE: "${SIGNUP_MODE:-disabled}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-}"
+      DATABASE_DRIVER: "${DATABASE_DRIVER:-auto}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      DATABASE_PATH: "/data/veyldock.db"
+      MAILBOX_TTL: "${MAILBOX_TTL:-24h}"
+      MAX_EMAILS_PER_MAILBOX: "${MAX_EMAILS_PER_MAILBOX:-200}"
+      DEFAULT_USER_QUOTA: "${DEFAULT_USER_QUOTA:-10}"
+      REDIS_URL: "${REDIS_URL:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      ADMIN_SETUP_TOKEN: "${ADMIN_SETUP_TOKEN:-}"
+      SESSION_SECRET: "${SESSION_SECRET:-}"
+      API_KEY: "${API_KEY:-}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      APP_VERSION: "${APP_VERSION:-v1.1.0}"
+      SMTP_STARTTLS: "${SMTP_STARTTLS:-false}"
+      TLS_CERT_FILE: "${TLS_CERT_FILE:-}"
+      TLS_KEY_FILE: "${TLS_KEY_FILE:-}"
+      IMAP_ENABLED: "${IMAP_ENABLED:-false}"
+      IMAP_PORT: "${IMAP_PORT:-1143}"
+      POP3_ENABLED: "${POP3_ENABLED:-false}"
+      POP3_PORT: "${POP3_PORT:-1110}"
+      SUBMISSION_ENABLED: "${SUBMISSION_ENABLED:-false}"
+      SUBMISSION_PORT: "${SUBMISSION_PORT:-587}"
+      SUBMISSIONS_ENABLED: "${SUBMISSIONS_ENABLED:-false}"
+      SUBMISSIONS_PORT: "${SUBMISSIONS_PORT:-465}"
+      SMTP_HELO_HOST: "${SMTP_HELO_HOST:-}"
+      MAILBRIDGE_TLS: "${MAILBRIDGE_TLS:-false}"
+      SMTP_RATE_LIMIT_PER_MIN: "${SMTP_RATE_LIMIT_PER_MIN:-60}"
+      SPAM_RBL_MODE: "${SPAM_RBL_MODE:-off}"
+      SPAM_RBL_SERVERS: "${SPAM_RBL_SERVERS:-}"
+      RSPAMD_URL: "${RSPAMD_URL:-}"
+      RSPAMD_PASSWORD: "${RSPAMD_PASSWORD:-}"
+      RSPAMD_REJECT_SCORE: "${RSPAMD_REJECT_SCORE:-15.0}"
+      S3_ENABLED: "${S3_ENABLED:-false}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-}"
+      S3_REGION: "${S3_REGION:-us-east-1}"
+      S3_BUCKET: "${S3_BUCKET:-}"
+      S3_ACCESS_KEY: "${S3_ACCESS_KEY:-}"
+      S3_SECRET_KEY: "${S3_SECRET_KEY:-}"
+      S3_PREFIX: "${S3_PREFIX:-attachments}"
+      S3_PATH_STYLE: "${S3_PATH_STYLE:-true}"
+      BACKUP_DIR: "/data/backups"
+      BACKUP_SCHEDULE: "${BACKUP_SCHEDULE:-off}"
+      BACKUP_KEEP_LAST: "${BACKUP_KEEP_LAST:-7}"
+      BACKUP_UPLOAD_S3: "${BACKUP_UPLOAD_S3:-false}"
+    healthcheck:
+      test: ["CMD", "/app/veyldock", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.veyldock.rule=Host(`${DOMAIN:-veyldock.localhost}`)"
+      - "traefik.http.routers.veyldock.entrypoints=websecure"
+      - "traefik.http.routers.veyldock.tls.certresolver=letsencrypt"
+
+volumes:
+  veyldock_data:
+    driver: local

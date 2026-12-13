@@ -1,0 +1,32 @@
+# Optional PostgreSQL overlay for VeylDock.
+# Usage:
+#   docker compose -f docker-compose.yml -f compose.postgres.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: veyldock-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-veyldock}"
+      POSTGRES_USER: "${POSTGRES_USER:-veyldock}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-veyldock_secret}"
+    volumes:
+      - veyldock_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-veyldock} -d $${POSTGRES_DB:-veyldock}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  veyldock:
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_DRIVER: "postgres"
+      DATABASE_URL: "${DATABASE_URL:-postgres://${POSTGRES_USER:-veyldock}:${POSTGRES_PASSWORD:-veyldock_secret}@postgres:5432/${POSTGRES_DB:-veyldock}?sslmode=disable}"
+
+volumes:
+  veyldock_pg_data:
+    driver: local

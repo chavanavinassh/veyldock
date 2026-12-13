@@ -1,0 +1,33 @@
+# Optional MySQL 8 overlay for VeylDock (works with MariaDB too).
+# Usage:
+#   docker compose -f docker-compose.yml -f compose.mysql.yml up -d
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: veyldock-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "${MYSQL_DATABASE:-veyldock}"
+      MYSQL_USER: "${MYSQL_USER:-veyldock}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:-veyldock_secret}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-veyldock_root_secret}"
+    volumes:
+      - veyldock_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-veyldock_root_secret}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  veyldock:
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_DRIVER: "mysql"
+      DATABASE_URL: "${DATABASE_URL:-mysql://${MYSQL_USER:-veyldock}:${MYSQL_PASSWORD:-veyldock_secret}@mysql:3306/${MYSQL_DATABASE:-veyldock}}"
+
+volumes:
+  veyldock_mysql_data:
+    driver: local
