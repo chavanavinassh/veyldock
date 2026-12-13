@@ -46,6 +46,20 @@ type SessionUser struct {
 	IsEnvAdmin     bool
 }
 
+// CanUseDomain reports whether the authenticated user is allowed to use dom.
+func (u *SessionUser) CanUseDomain(dom string) bool {
+	if u == nil || u.IsEnvAdmin || len(u.AllowedDomains) == 0 {
+		return true
+	}
+	dom = strings.ToLower(strings.TrimSpace(dom))
+	for _, allowed := range u.AllowedDomains {
+		if strings.EqualFold(allowed, dom) {
+			return true
+		}
+	}
+	return false
+}
+
 type sessionTokenPayload struct {
 	UID  string `json:"uid"`
 	Role string `json:"role"`
