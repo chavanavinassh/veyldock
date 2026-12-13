@@ -45,7 +45,7 @@ COPY --from=go-builder --chown=65532:65532 /tmp/data /data
 VOLUME ["/data"]
 
 # HTTP
-EXPOSE 8080
+EXPOSE 8081
 # SMTP
 EXPOSE 2525
 # Optional IMAP / POP3 / SMTP Submission bridge
