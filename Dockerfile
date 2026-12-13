@@ -24,11 +24,11 @@ RUN go mod download || true
 COPY . .
 COPY --from=frontend-builder /app/web/dist ./web/dist
 
-RUN if ! go mod verify >/dev/null 2>&1; then go mod tidy; fi && \
+RUN go mod tidy && \
     mkdir -p /tmp/data && \
     go build \
       -buildvcs=false \
-      -ldflags="-s -w -X main.version=${APP_VERSION:-v1.0.0}" \
+      -ldflags="-s -w -X main.version=${APP_VERSION:-v1.1.0}" \
       -o bin/veyldock \
       ./cmd/veyldock
 
@@ -52,10 +52,10 @@ EXPOSE 1143 1110 587 465
 
 LABEL org.opencontainers.image.title="VeylDock"
 LABEL org.opencontainers.image.description="Self-hosted multi-domain & multi-user email service"
-LABEL org.opencontainers.image.url="https://github.com/dml-labs/veyldock"
-LABEL org.opencontainers.image.source="https://github.com/dml-labs/veyldock"
+LABEL org.opencontainers.image.url="https://github.com/chavanavinassh/veyldock"
+LABEL org.opencontainers.image.source="https://github.com/chavanavinassh/veyldock"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
-LABEL org.opencontainers.image.vendor="DML Labs"
+
 
 ENV PORT=8080 \
     SMTP_PORT=2525 \
